@@ -1,4 +1,5 @@
-name: Maybe Enable Auto-Merge
+name: Enable Auto-Merge For Bots
+
 on:
   pull_request_target:
     types: [opened]
