@@ -21,7 +21,7 @@ jobs:
           permissions-pull-requests: write
       - id: git-user
         name: Set up git user
-        uses: haarg/setup-git-user@8b9003b3a6ca3ccac7c340b7bacf4168995e6da3 # v2.1.0
+        uses: haarg/setup-git-user@41dae1157a566ddaa83cb382409ca2a11642690f # v2.1.1
         with:
           app: ${{ steps.app-token.outputs.app-slug }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
