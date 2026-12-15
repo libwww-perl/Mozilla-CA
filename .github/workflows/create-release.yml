@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Generate Auth Token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@v3.4.0
         id: app-token
         with:
           client-id: ${{ secrets.APP_ID }}
@@ -18,10 +18,10 @@ jobs:
           permissions-contents: write
       - id: git-user
         name: Set up git user
-        uses: haarg/setup-git-user@41dae1157a566ddaa83cb382409ca2a11642690f # v2.1.1
+        uses: haarg/setup-git-user@v2.1.1
         with:
           app: ${{ steps.app-token.outputs.app-slug }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           token: ${{ steps.app-token.outputs.token }}
       - name: Find Previous Tag
