@@ -19,17 +19,6 @@ jobs:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-contents: write
-      - name: Install cpan-upload-tiny
-        run: |
-          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
-          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
-          curl -s https://cpanmin.us/ | perl - -l ~/perl5 -n CPAN::Upload::Tiny
-      - name: Set up PAUSE credentials
-        env:
-          PAUSE_USER: ${{ vars.PAUSE_USER }}
-          PAUSE_PASS: ${{ secrets.PAUSE_PASS }}
-        run: |
-          printf "user $PAUSE_USER\npassword $PAUSE_PASS\n" > "$HOME/.pause"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ steps.app-token.outputs.token }}
@@ -41,14 +30,21 @@ jobs:
           make tardist
           echo "tarball=$(./maint/get-tarball-name)" >> "$GITHUB_OUTPUT"
       - name: Upload to PAUSE
-        run: cpan-upload-tiny ${{ steps.build.outputs.tarball }}
-      - name: Get tag content
-        id: tag-content
-        run: |
-          EOF="$(dd if=/dev/urandom bs=15 count=1 status=none | base64)"
-          echo "tag-content<<$EOF" >> "$GITHUB_OUTPUT"
-          git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
-          echo "$EOF" >> "$GITHUB_OUTPUT"
+        run: >
+          curl
+            --fail --silent --output /dev/null
+            -w 'Uploaded %{size_upload}b\n%{onerror}%{stderr}%{errormsg}\n'
+            -F "HIDDENNAME=$PAUSE_USER"
+            -F "CAN_MULTIPART=1"
+            -F "pause99_add_uri_uri="
+            -F "SUBMIT_pause99_add_uri_httpupload=1"
+            -F "pause99_add_uri_httpupload=@$UPLOAD_FILE;type=application/gzip"
+            -u "$PAUSE_USER:$PAUSE_PASS"
+            'https://pause.perl.org/pause/authenquery?ACTION=add_uri'
+        env:
+          PAUSE_USER: ${{ vars.PAUSE_USER }}
+          PAUSE_PASS: ${{ secrets.PAUSE_PASS }}
+          UPLOAD_FILE: ${{ steps.build.outputs.tarball }}
       - name: Create Release
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
